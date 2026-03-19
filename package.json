@@ -1,0 +1,30 @@
+{
+    "name": "valleytech-instagram-chatbot",
+    "version": "1.0.0",
+    "description": "A chatbot for Instagram based on the existing WhatsApp chatbot named ValleyTech.",
+    "main": "src/app.js",
+    "scripts": {
+        "start": "node src/app.js",
+        "dev": "nodemon src/app.js"
+    },
+    "type": "module",
+    "dependencies": {
+        "@google/generative-ai": "^0.24.1",
+        "axios": "^0.21.4",
+        "body-parser": "^1.19.0",
+        "crypto": "^1.0.1",
+        "dotenv": "^8.6.0",
+        "express": "^4.22.1"
+    },
+    "devDependencies": {
+        "nodemon": "^2.0.7"
+    },
+    "keywords": [
+        "chatbot",
+        "instagram",
+        "whatsapp",
+        "valleytech"
+    ],
+    "author": "JOHN CASTRO",
+    "license": "ISC"
+}
