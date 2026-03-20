@@ -22,6 +22,18 @@ class InstagramService {
         }
     }
 
+    async replyToComment(commentId, message) {
+        const url = `${config.INSTAGRAM_API_URL}/${commentId}/replies?access_token=${config.INSTAGRAM_ACCESS_TOKEN}`;
+        const payload = { message };
+        try {
+            const response = await axios.post(url, payload);
+            return response.data;
+        } catch (error) {
+            console.error('Error respondiendo al comentario:', error.response?.data || error);
+            throw error;
+        }
+    }
+
     async getUserProfile(userId) {
         const url = `${config.INSTAGRAM_API_URL}/${userId}?fields=id,username,name&access_token=${config.INSTAGRAM_ACCESS_TOKEN}`;
 
