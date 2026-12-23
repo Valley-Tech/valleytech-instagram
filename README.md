@@ -1,71 +1,35 @@
-# ValleyTech Instagram Chatbot
+# ValleyTech Instagram — chatbot (v1.1)
 
-## Overview
-The ValleyTech Instagram Chatbot is designed to provide seamless interactions with users on Instagram, leveraging the existing functionalities of the WhatsApp chatbot. This project utilizes the official Meta documentation for the Instagram API to manage user interactions, send messages, and handle webhook events.
+Chatbot de ValleyTech para mensajes directos y comentarios de Instagram, con IA (Gemini).
 
-## Project Structure
+## Dos formas de funcionar
+
+| Modo | Webhook de Instagram apunta a… | El bot responde con… | Cuándo usarlo |
+|---|---|---|---|
+| `direct` (por defecto) | este bot: `https://<dominio>/instagram/webhook` | su propio token de Instagram | Ahora, para volver a tener el bot en línea |
+| `gateway` | el CRM: `https://<crm>/webhooks/instagram` | la API del CRM (`CRM_API_KEY`) | Con la bandeja de Instagram del CRM v3.5: los chats se ven en el CRM, con etiquetas "Respondido por la IA" / "Transferido por la IA" y pausa del bot cuando responde una persona |
+
+El modo se elige solo: si `CRM_BASE_URL` tiene valor, es `gateway`.
+
+## Qué hace
+
+- Responde los mensajes directos con la IA, con "escribiendo…" y una pausa según el largo de la respuesta (2 s / 5 s / 8 s).
+- Fotos, audios, videos, menciones en historias y publicaciones compartidas: respuesta fija (la IA solo lee texto).
+- Comentarios: responde en público ("Te escribimos por DM") y le escribe por DM con la IA (respuesta privada, una por comentario).
+- Responde `200` a Meta de inmediato, verifica la firma `X-Hub-Signature-256`, ignora ecos y reintentos.
+
+## Variables
+
+Mira `.env.example`. Mínimo para el modo `direct`: `INSTAGRAM_ACCOUNT_ID`, `INSTAGRAM_ACCESS_TOKEN`, `VERIFY_TOKEN`, `META_APP_SECRET` y `GEMINI_API_KEY`.
+
+## Rutas
+
+- `GET/POST /instagram/webhook` — webhook de Meta (modo direct)
+- `POST /crm/events` — eventos del CRM (modo gateway)
+
+## Arranque
+
 ```
-valleytech-instagram-chatbot
-├── src
-│   ├── app.js                  # Entry point of the application
-│   ├── config
-│   │   └── env.js             # Environment variables and configuration settings
-│   ├── controllers
-│   │   ├── webhookController.js # Handles incoming webhook events from Instagram
-│   │   └── instagramController.js # Manages interactions with the Instagram API
-│   ├── routes
-│   │   ├── webhookRoutes.js    # Defines routes for webhook endpoints
-│   │   └── instagramRoutes.js   # Defines routes for Instagram-specific interactions
-│   ├── services
-│   │   ├── encryption.js        # Utility functions for encrypting sensitive data
-│   │   ├── flowSorteo.js       # Logic for managing promotional flows
-│   │   ├── GeminiService.js     # Handles interactions with the Gemini service
-│   │   ├── googleSheetsService.js # Functions for interacting with Google Sheets
-│   │   ├── messageHandler.js    # Logic for processing messages on Instagram
-│   │   ├── whatsappService.js   # Manages interactions with the WhatsApp chatbot
-│   │   ├── wompiService.js      # Handles payment processing through Wompi
-│   │   ├── instagramService.js   # Functions for interacting with the Instagram API
-│   │   └── httpRequest
-│   │       └── sendToWhatsApp.js # Functions for sending HTTP requests to WhatsApp API
-│   └── types
-│       └── index.js            # Exports types and interfaces used throughout the project
-├── package.json                 # npm configuration file
-├── nodemon.json                 # Configuration for nodemon
-└── README.md                    # Documentation for the project
+npm install
+npm start
 ```
-
-## Setup Instructions
-1. Clone the repository:
-   ```
-   git clone <repository-url>
-   cd valleytech-instagram-chatbot
-   ```
-
-2. Install dependencies:
-   ```
-   npm install
-   ```
-
-3. Configure environment variables:
-   - Create a `.env` file in the `src/config` directory and add your Instagram API credentials and other necessary configurations.
-
-4. Start the application:
-   ```
-   npm start
-   ```
-
-## Usage Guidelines
-- The chatbot will respond to user messages on Instagram and can handle various interactions based on predefined logic.
-- Webhook events from Instagram will be processed by the `WebhookController`, ensuring that all incoming messages are handled appropriately.
-
-## Features
-- Integration with the Instagram API for sending and receiving messages.
-- Webhook handling for real-time interactions.
-- Secure communication through encryption.
-- Shared functionalities with the existing WhatsApp chatbot.
-
-## Contributing
-Contributions are welcome! Please submit a pull request or open an issue for any enhancements or bug fixes.
-
-## License
-This project is licensed under the MIT License.

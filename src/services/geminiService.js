@@ -38,7 +38,7 @@ const geminiService = async (userMessage, userId) => {
 
     // Crear modelo con streaming deshabilitado para mejor control
     const model = genAI.getGenerativeModel({
-      model: "gemini-3-flash-preview",
+      model: config.GEMINI_MODEL,
       systemInstruction: systemPrompt
     });
 
