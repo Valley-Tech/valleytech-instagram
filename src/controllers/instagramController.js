@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import messageHandler, { directTransport } from '../services/messageHandler.js';
+import { configurarPerfil } from '../services/perfil.js';
 import instagramService from '../services/instagramService.js';
 import config from '../config/env.js';
 
@@ -27,7 +28,11 @@ function firstTime(id) {
 }
 
 let ownUsername = null;
-instagramService.getOwnUsername().then((u) => { ownUsername = u; }).catch(() => {});
+if (config.INSTAGRAM_ACCESS_TOKEN) {
+  instagramService.getOwnUsername().then((u) => { ownUsername = u; }).catch(() => {});
+  // v1.2: preguntas frecuentes al abrir el chat y menú fijo de Instagram.
+  configurarPerfil().catch(() => {});
+}
 
 function validSignature(req) {
   const secrets = [config.META_APP_SECRET, config.INSTAGRAM_APP_SECRET].filter(Boolean);
@@ -77,14 +82,16 @@ class InstagramController {
     if (!senderId || senderId === accountId || senderId === String(config.INSTAGRAM_ACCOUNT_ID)) return;
     if (event.message?.is_echo || event.read || event.reaction || event.message_edit || event.message?.is_deleted) return;
 
+    // Botón (plantilla, pregunta frecuente o menú fijo): llega como postback con su payload.
     if (event.postback) {
       if (!firstTime(event.postback.mid ?? `${senderId}:${event.timestamp}`)) return;
-      return messageHandler.handleIncomingMessage(senderId, event.postback.title ?? event.postback.payload, { kind: 'interactive', inicio });
+      return messageHandler.handleIncomingMessage(senderId, event.postback.title ?? '', { kind: 'interactive', option: event.postback.payload ?? null, inicio, transport: directTransport(senderId) });
     }
     const message = event.message;
     if (!message || !firstTime(message.mid)) return;
     const kind = kindOf(message);
-    return messageHandler.handleIncomingMessage(senderId, message.text ?? null, { kind, inicio, transport: directTransport(senderId) });
+    // Respuesta rápida: el texto es el título y el payload dice qué opción fue.
+    return messageHandler.handleIncomingMessage(senderId, message.text ?? null, { kind, option: message.quick_reply?.payload ?? null, inicio, transport: directTransport(senderId) });
   }
 
   async handleComment(value, accountId) {
